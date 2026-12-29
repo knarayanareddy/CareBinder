@@ -17,19 +17,28 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, EBState> {
   componentDidCatch(error: Error, info: any) { console.error('[CareBinder ERROR]', error, info); }
   render() {
     if (this.state.hasError) {
-      const msg = this.state.error?.message || 'Unknown error';
-      const stack = this.state.error?.stack?.split('\n').slice(0, 8).join('\n') || '';
+      const isDev = import.meta.env.DEV;
+      const msg = isDev ? (this.state.error?.message || 'Unknown error') : 'An unexpected error occurred.';
+      const stack = isDev ? (this.state.error?.stack?.split('\n').slice(0, 8).join('\n') || '') : '';
+      const resetData = async () => {
+        if (!window.confirm('Erase all local CareBinder data on this device and reload? This cannot be undone.')) return;
+        try { await api.wipeAllData(); } catch {}
+        try { indexedDB.deleteDatabase('CareBinderDB'); } catch {}
+        window.location.reload();
+      };
       return (
         <div className="flex flex-col items-center justify-center min-h-[60vh] p-6 text-center">
           <div className="text-5xl mb-4">😵</div>
           <h2 className="text-xl font-bold text-gray-800 mb-2">Something went wrong</h2>
           <pre className="text-xs text-left bg-red-50 text-red-800 p-4 rounded-xl mb-4 max-w-lg overflow-x-auto whitespace-pre-wrap break-words">{msg}</pre>
-          <details className="mb-4 max-w-lg w-full">
-            <summary className="text-sm text-gray-500 cursor-pointer mb-2">Stack trace</summary>
-            <pre className="text-xs text-left bg-gray-100 text-gray-700 p-3 rounded-xl overflow-x-auto whitespace-pre-wrap break-all max-h-48 overflow-y-auto">{stack}</pre>
-          </details>
+          {isDev && stack && (
+            <details className="mb-4 max-w-lg w-full">
+              <summary className="text-sm text-gray-500 cursor-pointer mb-2">Stack trace</summary>
+              <pre className="text-xs text-left bg-gray-100 text-gray-700 p-3 rounded-xl overflow-x-auto whitespace-pre-wrap break-all max-h-48 overflow-y-auto">{stack}</pre>
+            </details>
+          )}
           <div className="flex gap-3">
-            <button onClick={() => { try { indexedDB.deleteDatabase('CareBinderDB'); localStorage.clear(); } catch {} window.location.reload(); }} className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50">Reset Data &amp; Reload</button>
+            <button onClick={resetData} className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50">Reset Data &amp; Reload</button>
             <button onClick={() => { this.setState({ hasError: false }); window.location.reload(); }} className="px-6 py-2.5 bg-[#1B6B4A] text-white rounded-xl font-medium hover:bg-[#175f42]">Reload</button>
           </div>
         </div>

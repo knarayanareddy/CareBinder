@@ -3,7 +3,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { cn } from '../../utils/cn';
 import { api, formatDate } from '../../core/api';
 import { useAppCtx } from '../../app/AppShell';
-import { useToast } from '../../core/toast';
 import { clearAllReminders } from '../../core/notifications';
 import { Card, EmptyState, Modal } from '../../designsystem';
 import { MoreHorizontal, Siren, Shield, Bell, Lock, HelpCircle, ChevronRight, LogOut, UserPlus, Plus, Trash2, Edit3, Loader2, Phone, BellOff, Download, FileText, AlertTriangle } from 'lucide-react';
@@ -14,7 +13,6 @@ import { NotificationPrefs, DarkModeToggle } from './SettingsScreens';
 
 export function MoreTab() {
   const { activeProfileId, activeProfile, profiles, logout } = useAppCtx();
-  const { toast } = useToast();
   const [showEmergency, setShowEmergency] = useState(false);
   const [showUpdates, setShowUpdates] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -160,8 +158,8 @@ function SettingsModal({ open, onClose, profileId }: { open: boolean; onClose: (
   return (
     <Modal open={open} onClose={onClose} title="Security & Privacy">
       <div className="space-y-4">
-        <div className="bg-blue-50 rounded-xl p-4"><p className="text-sm text-blue-800 font-medium mb-1">Demo Mode Security</p><p className="text-xs text-blue-700">All records encrypted with AES-256-GCM. Encryption keys auto-generated and stored locally. In production: biometric lock, device binding, and server-side key management would be enforced.</p></div>
-        <div className="bg-gray-50 rounded-xl p-4"><div className="flex items-center gap-3 mb-2"><Shield size={20} className="text-[#1B6B4A]" /><p className="font-medium text-gray-800">Encryption</p></div><p className="text-sm text-gray-600">Records are encrypted at rest using WebCrypto AES-GCM. Device key derived and stored locally.</p></div>
+        <div className="bg-blue-50 rounded-xl p-4"><p className="text-sm text-blue-800 font-medium mb-1">Demo Mode Security</p><p className="text-xs text-blue-700">Document files are encrypted with AES-256-GCM. Profile metadata synced to Firestore is currently stored in plaintext for care-team sharing. In production: end-to-end encryption with passphrase key recovery, device binding, and server-side key management would be enforced.</p></div>
+        <div className="bg-gray-50 rounded-xl p-4"><div className="flex items-center gap-3 mb-2"><Shield size={20} className="text-[#1B6B4A]" /><p className="font-medium text-gray-800">Encryption</p></div><p className="text-sm text-gray-600">Uploaded document blobs are encrypted at rest using WebCrypto AES-GCM. The device key is generated locally and stored in browser local storage.</p></div>
         <div><h4 className="font-semibold text-gray-700 mb-2">Audit Log</h4>{auditLog.length > 0 ? <div className="space-y-1 max-h-40 overflow-y-auto">{auditLog.map((e, i) => <div key={i} className="flex items-center justify-between py-1"><span className="text-sm text-gray-600">{e.action.replace(/_/g, ' ')}</span><span className="text-xs text-gray-400">{formatDate(e.timestamp)}</span></div>)}</div> : <p className="text-sm text-gray-400">No events yet</p>}</div>
       </div>
     </Modal>

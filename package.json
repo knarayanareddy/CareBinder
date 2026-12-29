@@ -1,14 +1,16 @@
 {
-  "name": "react-vite-tailwind",
+  "name": "carebinder",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "@capacitor/android": "^8.3.1",
@@ -17,7 +19,7 @@
     "clsx": "2.1.1",
     "dexie": "^4.4.2",
     "dexie-react-hooks": "^4.4.0",
-    "firebase": "^12.12.1",
+    "firebase": "^13.5.1",
     "jsdom": "^29.1.0",
     "lucide-react": "^1.14.0",
     "react": "19.2.3",
@@ -27,7 +29,7 @@
     "vite-plugin-pwa": "^1.2.0",
     "vitest": "^4.1.5",
     "workbox-precaching": "^7.4.0",
-    "zod": "^4.3.6"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.3.1",
@@ -38,7 +40,10 @@
     "@vitejs/plugin-react": "5.1.1",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
-    "vite": "7.2.4",
+    "vite": "^7.3.8",
     "vite-plugin-singlefile": "2.3.0"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }

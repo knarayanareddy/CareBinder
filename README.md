@@ -64,17 +64,29 @@ You can preview the production build locally using:
 npm run preview
 ```
 
-### Running Tests
+### Checks
 
-Run the Vitest unit and contract test suite:
+Requires Node.js 22.12 or newer. The main local checks are:
 
 ```bash
-npm run test
+npm run typecheck   # TypeScript
+npm test            # Vitest unit and contract tests
+npm run build       # Production PWA build
+npm run check       # typecheck + tests + build
 ```
+
+GitHub Actions runs `npm ci`, typecheck, tests and build on pushes and pull requests using SHA-pinned actions. Dependabot checks GitHub Actions and npm weekly.
 
 ## 🔒 Privacy & Security Note
 
-This application is designed as a **client-side only** prototype.
-- **No Backend Server**: There is no remote database or server storing your health data.
-- **Local Storage**: All data, including encrypted documents, is stored entirely locally on your device within the browser's IndexedDB.
-- **Demo Constraints**: While encryption is implemented locally for demonstration, true HIPAA compliance and production security would require a robust backend architecture, server-side key management, and professional security auditing.
+This application is a **prototype**, not a HIPAA/GDPR-compliant product.
+
+- **Local-first data:** Profiles, medications, dose events, record metadata, emergency cards, tasks and appointments are stored in the browser's IndexedDB (Dexie).
+- **Encrypted document files:** Uploaded document files are encrypted with AES-256-GCM before local storage. The device key is generated in the browser and kept in `localStorage` for convenience; a production build should protect it with user credentials or platform key storage. Signing out keeps the key so existing encrypted records can still be opened after signing back in.
+- **Firestore sync:** When Firebase environment variables are configured and you sign in, the app also writes profile documents and subcollections (medications, schedules, dose events, records metadata, emergency cards, care team, invites, tasks, appointments) to Firebase Firestore so invited care team members can share data. This synced metadata is currently stored in **plaintext**, not end-to-end encrypted. Uploaded document blobs are encrypted locally and may be stored in Firebase Storage. Firestore security rules require the creator to be the profile owner, keep `ownerId` immutable, and limit care-team/invite changes to owners and managers.
+- **Local export is plaintext:** The Export Data screen downloads unencrypted JSON for the active profile. Treat exported files as sensitive health data.
+- **Demo constraints:** True production security requires end-to-end encrypted sync with user-held keys, passphrase recovery, key rotation, consent management, server-side authorization review, security auditing, and legal review.
+
+### Setup
+
+Copy `.env.example` to `.env` and fill in Firebase web config values if you want authentication and cloud sync. Without them the local app still starts, but Firebase sign-in and cloud sync are unavailable.
