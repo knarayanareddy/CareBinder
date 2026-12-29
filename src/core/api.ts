@@ -1,5 +1,5 @@
 import { db, type TaskRow, type AppointmentRow } from './db';
-import { encryptBlob, decryptBlob } from './crypto';
+import { encryptBlob, decryptBlob, clearCachedKey, deleteDeviceKey } from './crypto';
 import type {
   Profile, Medication, MedSchedule, DoseEvent, HealthRecord,
   Job, CareTeamMember, Invite, EmergencyCard, UpdateItem, Permissions, Problem,
@@ -237,7 +237,9 @@ class LocalApi {
     this._userId = null;
     this._activeProfileId = null;
     await signOut(auth);
-    try { localStorage.removeItem('cb_dk'); } catch {}
+    // Keep the encrypted-records key on the device; deleting it here made
+    // existing records undecryptable after the next sign-in.
+    try { clearCachedKey(); } catch {}
     try { sessionStorage.clear(); } catch {}
   }
 
@@ -245,6 +247,7 @@ class LocalApi {
     this._userId = null;
     this._activeProfileId = null;
     await signOut(auth).catch(() => {});
+    try { deleteDeviceKey(); } catch {}
     try { await db.delete(); } catch {}
     try { localStorage.clear(); } catch {}
     try { sessionStorage.clear(); } catch {}

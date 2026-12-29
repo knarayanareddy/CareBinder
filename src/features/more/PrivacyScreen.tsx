@@ -4,16 +4,16 @@ export function PrivacyScreen({ open, onClose }: { open: boolean; onClose: () =>
   return (
     <Modal open={open} onClose={onClose} title="Privacy Policy">
       <div className="space-y-4 text-sm text-gray-700">
-        <p className="text-xs text-gray-400">Last updated: 2025</p>
+        <p className="text-xs text-gray-400">Last updated: 2026-12-29</p>
 
         <section>
-          <h3 className="font-semibold text-gray-900 mb-1">What we collect</h3>
-          <p>CareBinder stores health information you enter — medication schedules, health records, emergency card data, and care team relationships — locally on your device. This data never leaves your device except when you explicitly share it with care team members you invite.</p>
+          <h3 className="font-semibold text-gray-900 mb-1">What we store and sync</h3>
+          <p>CareBinder stores health information you enter — medication schedules, dose events, health records metadata, emergency card data, and care team relationships — in your browser's IndexedDB. When Firebase is configured and you sign in, profile documents and subcollections (including medication, dose, record metadata, emergency card, care team, invite, task and appointment data) are also written to Firebase Firestore so invited care team members can access them. That synced metadata is currently stored in plaintext on Firebase, not end-to-end encrypted. Uploaded document blobs are encrypted locally and may be stored encrypted in Firebase Storage.</p>
         </section>
 
         <section>
-          <h3 className="font-semibold text-gray-900 mb-1">How we store it</h3>
-          <p>Document files are encrypted with AES-256-GCM before being stored in your browser's local database. Encryption keys are generated on your device and never transmitted anywhere.</p>
+          <h3 className="font-semibold text-gray-900 mb-1">How we protect files</h3>
+          <p>Document files are encrypted with AES-256-GCM before storage. The device key is generated on your device and kept in local storage for convenience; signing out keeps it so existing encrypted records can still be decrypted after sign-in. Exports are unencrypted JSON, so store them securely.</p>
         </section>
 
         <section>
@@ -43,7 +43,7 @@ export function PrivacyScreen({ open, onClose }: { open: boolean; onClose: () =>
 
         <div className="bg-amber-50 border border-amber-100 rounded-xl p-3">
           <p className="text-xs text-amber-800 font-medium">Demonstration app notice</p>
-          <p className="text-xs text-amber-700 mt-1">A production release would include a full legally-reviewed privacy policy compliant with CCPA, GDPR, and HIPAA where applicable.</p>
+          <p className="text-xs text-amber-700 mt-1">This prototype is not HIPAA or GDPR compliant. A production release would need end-to-end encrypted sync, passphrase-based key recovery, consent management, and a legally reviewed privacy policy.</p>
         </div>
       </div>
     </Modal>

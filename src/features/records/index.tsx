@@ -203,9 +203,13 @@ function FhirImportFlow({ profileId, onDone, onCancel }: { profileId: string; on
   const handleImport = async () => {
     if (!selectedProvider) return;
     setStep('importing');
-    const recordsToImport = selectedProvider.records.filter((_, i) => selectedRecords.has(i));
-    const medsToImport = selectedProvider.medications.filter((_, i) => selectedMeds.has(i));
-    const result = await api.fhirImport(profileId, [...recordsToImport], [...medsToImport]);
+    const recordsToImport = selectedProvider.records
+      .filter((_, i) => selectedRecords.has(i))
+      .map(r => ({ ...r, tags: [...r.tags] }));
+    const medsToImport = selectedProvider.medications
+      .filter((_, i) => selectedMeds.has(i))
+      .map(m => ({ ...m, times: [...m.times], days: [...m.days] }));
+    const result = await api.fhirImport(profileId, recordsToImport, medsToImport);
     setImportResult(result);
     setStep('done');
   };

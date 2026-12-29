@@ -63,7 +63,14 @@ export async function getDeviceKey(): Promise<CryptoKey> {
   return key;
 }
 
+// Clears only the in-memory copy. The persisted key stays so existing
+// encrypted records remain decryptable after sign-out and sign-in.
 export function clearCachedKey() {
+  _cachedKey = null;
+}
+
+// Removes the persisted device key. Use only when wiping all local data.
+export function deleteDeviceKey() {
   _cachedKey = null;
   localStorage.removeItem('cb_dk');
 }
